@@ -51,9 +51,12 @@
   /* scroll: the call turns into a chat and the phone steps aside for the form */
   const bubbles=$$('.ph-chat .bub'), typing=$('.ph-chat .typing');
   const mob=innerWidth<1025;
-  const st2=gsap.timeline({scrollTrigger:{trigger:sec,start:'top top',end:()=>'+='+innerHeight*(mob?.9:1.3),pin:true,scrub:.8,anticipatePin:1}});
-  st2.to(phone,{rotationY:12,rotationX:-4,scale:mob?.92:1.06,duration:1,ease:'none'})
-    .to(calling,{opacity:0,duration:.3},.25)
+  // explicit start values: plain .to() tweens captured the pre-intro state (tilted phone, blank screen) and
+  // scrolling back up returned to it. If someone scrolls before the call connects, finish the intro first.
+  const st2=gsap.timeline({scrollTrigger:{trigger:sec,start:'top top',end:()=>'+='+innerHeight*(mob?.9:1.3),pin:true,scrub:.8,anticipatePin:1,
+    onUpdate:self=>{ if(self.progress>0&&tl.progress()<1) tl.progress(1); }}});
+  st2.fromTo(phone,{rotationY:-8,rotationX:4,rotationZ:0,scale:1,y:0,opacity:1},{rotationY:12,rotationX:-4,rotationZ:0,scale:mob?.92:1.06,duration:1,ease:'none',immediateRender:false})
+    .fromTo(calling,{opacity:1,scale:1},{opacity:0,duration:.3,immediateRender:false},.25)
     .to(chat,{opacity:1,duration:.3},.3)
     .to(typing,{opacity:1,duration:.1},.35).to(typing,{opacity:0,duration:.1},.5)
     .to(bubbles[0],{opacity:1,y:0,duration:.15},.5)
