@@ -10,6 +10,13 @@
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const NUMBER='+91 90071 90194';
 
+  // the phone is drawn at 300px wide; on smaller screens scale everything inside it together
+  // (padding, notch, text) so nothing collides with the notch or spills off the screen
+  const body=$('.ph-body');
+  const fitPhone=()=>{ if(body) body.style.zoom=Math.min(1,phone.offsetWidth/300).toFixed(3); };
+  fitPhone(); window.ResizeObserver?new ResizeObserver(fitPhone).observe(phone):addEventListener('resize',fitPhone);
+  const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+
   // live clock in the status bar
   const clock=$('.ph-status .tm'); const tick=()=>{const d=new Date(); clock.textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');}; tick(); setInterval(tick,20000);
 
@@ -20,7 +27,7 @@
   gsap.set(phone,{rotationY:-28,rotationX:14,rotationZ:4,y:80,opacity:0});
 
   let timer=null;
-  function startTimer(){ let s=0; timer=setInterval(()=>{s++; st.textContent='00:'+String(s).padStart(2,'0');},1000); }
+  function startTimer(){ let s=0; timer=setInterval(()=>{s++; st.textContent=mmss(s);},1000); }
 
   const tl=gsap.timeline({paused:true});
   tl.to(phone,{y:0,opacity:1,rotationY:-16,rotationX:8,rotationZ:2,duration:1.4,ease:'expo.out'});
